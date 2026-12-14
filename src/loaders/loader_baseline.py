@@ -84,8 +84,8 @@ class MRDataset(Dataset):
         #array = aplica_pipeline_preprocesare(array)
 
         # Transformation
-        #if self.augment:
-         #   array = augment_images(array, self.train, self.augment, self.augment_prob, self.plane)
+        if self.augment:
+           array = augment_images(array, self.train, self.augment, self.augment_prob, self.plane)
 
         # Repeat the images 3 times to use pre-trained models
         array = np.stack((array,) * PRETRAINED_CHANNELS, axis=1)

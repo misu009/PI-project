@@ -19,25 +19,25 @@ def get_list_of_transformations(probability):
         # Pre-trained
         return [
             A.HorizontalFlip(p = probability), # apply horizontal flip to 50% of images
-            A.OneOf(
-                [
-                    # apply one of transforms to % of the images
-                    A.RandomBrightnessContrast(), # apply random contrast
-                    A.RandomGamma(), # apply random gamma
-                    A.RandomBrightnessContrast(), # apply random brightness # Only 3 channels
-                ],
-                p = probability
-            ),
-            A.OneOf(
-                [
-                    A.CLAHE(clip_limit=2), # Only 3 channels: TypeError: clahe supports only uint8 inputs 
-                    # IAASharpen and IAAEmboss are deprecated/removed, replaced with Sharpen and Emboss
-                    A.Sharpen(),
-                    A.Emboss(),
-                    A.RandomBrightnessContrast(), # Only 3 channels
-                ], 
-                p = probability
-            ),
+            # A.OneOf(
+            #     [
+            #         # apply one of transforms to % of the images
+            #         A.RandomBrightnessContrast(), # apply random contrast
+            #         A.RandomGamma(), # apply random gamma
+            #         A.RandomBrightnessContrast(), # apply random brightness # Only 3 channels
+            #     ],
+            #     p = probability
+            # ),
+            # A.OneOf(
+            #     [
+            #         A.CLAHE(clip_limit=2), # Only 3 channels: TypeError: clahe supports only uint8 inputs 
+            #         # IAASharpen and IAAEmboss are deprecated/removed, replaced with Sharpen and Emboss
+            #         A.Sharpen(),
+            #         A.Emboss(),
+            #         A.RandomBrightnessContrast(), # Only 3 channels
+            #     ], 
+            #     p = probability
+            # ),
             # A.OneOf(
             #     [
             #         A.ElasticTransform(),
@@ -45,17 +45,23 @@ def get_list_of_transformations(probability):
             #     ], 
             #     p = probability
             # ),
-            A.OneOf(
-                [
-                    A.CenterCrop(height=150, width=150),
-                    A.RandomCrop(height=150, width=150),
-                ], 
-                p = probability
-            ),
+            # A.OneOf(
+            #     [
+            #         A.CenterCrop(height=150, width=150),
+            #         A.RandomCrop(height=150, width=150),
+            #     ], 
+            #     p = probability
+            # ),
             # Convert the image to PyTorch tensor
             # ToTensorV2(),
             # Normalize
             # Normalize(mean=config.TRAIN_IMG_MEAN[plane], std=config.TRAIN_IMG_STD[plane]),
+            A.Affine(
+                scale= (0.9, 1.1),
+                translate_percent=(-0.05, 0.05),
+                rotate=(-15, 15),
+                p=probability
+            ),
         ]
 
     elif config.APPROACH == 'slices':
@@ -93,11 +99,8 @@ def get_albumentations_group_pipeline(additional_targets, train, probability=0.5
     if train == 'train' and probability > 0:
 
         return A.Compose(
-            
             list_of_transformations,
-
             p = 1,
-
             additional_targets=additional_targets
         )
 

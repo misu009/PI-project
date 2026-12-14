@@ -1,0 +1,13 @@
+from google.colab import drive
+drive.mount('/content/drive')
+
+!cp -r /content/drive/MyDrive/Proiect_RMN/pi_proiect /content/mrnet
+
+print("Copiez arhiva din Drive...")
+!cp /content/drive/MyDrive/Proiect_RMN/dataset_preprocesat.zip /content/
+
+print("Dezarhivez...")
+!unzip -q /content/dataset_preprocesat.zip -d /
+
+%cd /content/mrnet
+!PYTHONPATH=. python src/train_baseline.py -t 'abnormal' -p 'axial' --model 'seresnet50' --prefix_name 'abnormal_V2_rapid' --epochs 50 --save_model 1 --log_every 100

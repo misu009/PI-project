@@ -94,6 +94,14 @@ def parse_arguments():
     )
 
     parser.add_argument(
+        '--mixup_mode',
+        type=str,
+        choices=['feature', 'volume'],
+        default='feature',
+        help='feature: mixup pe embedding-urile pacientului; volume: mixup pe pixeli 3D',
+    )
+    
+    parser.add_argument(
         '--lr_scheduler',
         type=str,
         choices=['plateau', 'step'],
@@ -112,6 +120,10 @@ def parse_arguments():
         type=int,
         default=100
     )
+    
+    parser.add_argument('--lr', type=float, default=1e-4)
+    parser.add_argument('--head_lr', type=float, default=5e-4)
+    parser.add_argument('--weight_decay', type=float, default=1e-2)
 
     return parser.parse_args()
 
@@ -281,10 +293,12 @@ Learning Rate: 1e-5
     model.to(device)
 
     # OPTIMIZER
-    optimizer = optim.Adam(
-        model.parameters(),
-        lr=1e-5,
-        weight_decay=0.1
+    optimizer = optim.AdamW(
+        [
+            {'params': model.backbone.parameters(), 'lr': args.lr},
+            {'params': model.classifier.parameters(), 'lr': args.head_lr},
+        ],
+        weight_decay=args.weight_decay
     )
 
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
